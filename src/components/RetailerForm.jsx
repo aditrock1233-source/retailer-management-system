@@ -3,11 +3,11 @@ import Modal from './Modal.jsx'
 import { useLedger } from '../ledger.jsx'
 import { toPaise } from '../lib/money.js'
 
-export default function RetailerForm({ retailer, onClose, onDeleted }) {
+export default function RetailerForm({ retailer, defaultType, onClose, onDeleted }) {
   const { saveRetailer, deleteRetailer } = useLedger()
   const r = retailer || {}
   const [v, setV] = useState({
-    name: r.name || '', contact_person: r.contact_person || '', phone: r.phone || '',
+    name: r.name || '', customer_type: r.customer_type || defaultType || 'retailer', contact_person: r.contact_person || '', phone: r.phone || '',
     whatsapp: r.whatsapp || '', area: r.area || '', address: r.address || '',
     opening: r.opening_paise ? String(r.opening_paise / 100) : '',
     credit: r.credit_limit_paise ? String(r.credit_limit_paise / 100) : '',
@@ -37,8 +37,13 @@ export default function RetailerForm({ retailer, onClose, onDeleted }) {
   }
 
   return (
-    <Modal title={r.id ? 'Edit retailer' : 'New retailer'} onClose={onClose}>
-      {field('name', 'Shop / retailer name')}
+    <Modal title={r.id ? 'Edit customer' : 'New customer'} onClose={onClose}>
+      {field('name', 'Name (shop or person)')}
+      <label>Type</label>
+      <select value={v.customer_type} onChange={(e) => setV({ ...v, customer_type: e.target.value })}>
+        <option value="retailer">Retailer / shop</option>
+        <option value="individual">Individual customer</option>
+      </select>
       {field('contact_person', 'Contact person')}
       {field('phone', 'Phone', { type: 'tel', inputMode: 'tel' })}
       {field('whatsapp', 'WhatsApp number (if different)', { type: 'tel', inputMode: 'tel' })}

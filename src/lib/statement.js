@@ -1,5 +1,6 @@
 import { balance, counts, entriesOf } from './calc.js'
 import { inrPlain } from './money.js'
+import { itemText, itemsOfEntry } from './items.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 const ymd = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`
@@ -44,7 +45,7 @@ export function buildStatement(retailer, entries, from, to) {
 export const fmtDate = (d) =>
   d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
 
-export function statementText({ business, retailer, st, from, to }) {
+export function statementText({ business, retailer, st, from, to, items = [] }) {
   const L = [
     `*${business || 'Statement of account'}*`,
     `Statement for ${retailer.name}`,
@@ -58,7 +59,10 @@ export function statementText({ business, retailer, st, from, to }) {
   const recent = st.rows.slice(-15)
   if (recent.length) {
     L.push('', 'Recent entries:')
-    recent.forEach((e) => L.push(`${fmtDate(e.entry_date)} · ${e.kind === 'order' ? 'Order' : 'Payment'} ${inrPlain(e.amount_paise)}${e.note ? ` (${e.note})` : ''}`))
+    for (const e of recent) {
+      L.push(`${fmtDate(e.entry_date)} · ${e.kind === 'order' ? 'Order' : 'Payment'} ${inrPlain(e.amount_paise)}${e.note ? ` (${e.note})` : ''}`)
+      for (const i of itemsOfEntry(items, e.id)) L.push(`   ${itemText(i, inrPlain)}`)
+    }
     if (st.rows.length > recent.length) L.push(`…and ${st.rows.length - recent.length} earlier entries`)
   }
   L.push('', 'Please check and let us know if anything differs.')

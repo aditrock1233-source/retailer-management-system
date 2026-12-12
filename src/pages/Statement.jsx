@@ -5,6 +5,7 @@ import { useSettings } from '../settings.jsx'
 import { buildStatement, fmtDate, presetRange, statementText } from '../lib/statement.js'
 import { inrPlain } from '../lib/money.js'
 import { waHref } from '../lib/contact.js'
+import { itemText, itemsOfEntry } from '../lib/items.js'
 
 const PRESETS = [['month', 'This month'], ['last', 'Last month'], ['q', 'Last 3 months'], ['fy', 'This financial year'], ['all', 'All time']]
 
@@ -12,7 +13,7 @@ const PRESETS = [['month', 'This month'], ['last', 'Last month'], ['q', 'Last 3 
 export default function Statement() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { retailers, entries } = useLedger()
+  const { retailers, entries, items } = useLedger()
   const s = useSettings()
   const [preset, setPreset] = useState('month')
   const [range, setRange] = useState(presetRange('month'))
@@ -30,7 +31,7 @@ export default function Statement() {
 
   const { from, to } = range
   const st = buildStatement(r, entries, from, to)
-  const text = statementText({ business: s.business, retailer: r, st, from, to })
+  const text = statementText({ business: s.business, retailer: r, st, from, to, items })
   const choose = (k) => { setPreset(k); setRange(presetRange(k)) }
   const custom = (patch) => { setPreset('custom'); setRange({ ...range, ...patch }) }
   const copy = async () => {
@@ -85,7 +86,10 @@ export default function Statement() {
               {st.rows.map((e) => (
                 <tr key={e.id}>
                   <td>{fmtDate(e.entry_date)}</td>
-                  <td style={{ textAlign: 'left' }}>{e.note || (e.kind === 'order' ? 'Order' : 'Payment received')}</td>
+                  <td style={{ textAlign: 'left' }}>
+                    {itemsOfEntry(items, e.id).map((i) => <div key={i.id}>{itemText(i, inrPlain)}</div>)}
+                    {e.note || (itemsOfEntry(items, e.id).length ? '' : e.kind === 'order' ? 'Order' : 'Payment received')}
+                  </td>
                   <td>{e.kind === 'order' ? inrPlain(e.amount_paise) : ''}</td>
                   <td>{e.kind === 'payment' ? inrPlain(e.amount_paise) : ''}</td>
                   <td>{inrPlain(e.run)}</td>

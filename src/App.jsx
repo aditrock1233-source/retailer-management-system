@@ -9,6 +9,7 @@ import Retailer from './pages/Retailer.jsx'
 import Today from './pages/Today.jsx'
 import Monthly from './pages/Monthly.jsx'
 import Settings from './pages/Settings.jsx'
+import Products from './pages/Products.jsx'
 import Statement from './pages/Statement.jsx'
 import Landing from './pages/Landing.jsx'
 import TopNav from './components/TopNav.jsx'
@@ -29,6 +30,7 @@ function Shell() {
             <Route path="/retailer/:id/statement" element={<Statement />} />
             <Route path="/today" element={<Today />} />
             <Route path="/monthly" element={<Monthly />} />
+            <Route path="/products" element={<Products />} />
             <Route path="/settings" element={<Settings />} />
           </Routes>
         ) : (

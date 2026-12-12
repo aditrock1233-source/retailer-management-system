@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLedger } from '../ledger.jsx'
 import { balance, counts, entriesOf, monthSummary, signed } from '../lib/calc.js'
 import { inr } from '../lib/money.js'
+import { itemText, itemsOfEntry } from '../lib/items.js'
 import { telHref, waHref } from '../lib/contact.js'
 import { monthLong, thisMonth } from '../lib/dates.js'
 import Charts from '../components/Charts.jsx'
@@ -22,7 +23,7 @@ const prevMonth = (m, k = 1) => {
 export default function Retailer() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { retailers, entries } = useLedger()
+  const { retailers, entries, items } = useLedger()
   const s = useSettings()
   const [range, setRange] = useState(12)
   const [sel, setSel] = useState(null)
@@ -102,7 +103,7 @@ export default function Retailer() {
               {r.opening_paise ? !sel && <tr><td>Opening</td><td /><td /><td>{inr(Number(r.opening_paise))}</td></tr> : null}
               {ledger.map(({ e, run }) => (
                 <tr key={e.id} style={{ cursor: 'pointer' }} onClick={() => setForm({ entry: e })}>
-                  <td>{e.entry_date}{e.status !== 'delivered' && <span className="bd">{e.status}</span>}<div className="sub">{e.note}</div></td>
+                  <td>{e.entry_date}{e.status !== 'delivered' && <span className="bd">{e.status}</span>}<div className="sub">{e.note}</div>{itemsOfEntry(items, e.id).map((i) => <div className="sub" key={i.id}>{itemText(i)}</div>)}</td>
                   <td>{e.kind === 'order' ? inr(e.amount_paise) : ''}</td>
                   <td>{e.kind === 'payment' ? inr(e.amount_paise) : ''}</td>
                   <td className={run > 0 ? 'red' : run < 0 ? 'grn' : ''}>{inr(run)}</td>

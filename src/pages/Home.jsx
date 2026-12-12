@@ -12,7 +12,7 @@ import CreditBar from '../components/CreditBar.jsx'
 import EntryForm from '../components/EntryForm.jsx'
 import RetailerForm from '../components/RetailerForm.jsx'
 
-const FILTERS = [['all', 'All'], ['owes', 'Owes'], ['overdue', 'Overdue 30d+'], ['pending', 'Pending orders'], ['limit', 'Over limit']]
+const FILTERS = [['all', 'All'], ['retailer', 'Retailers'], ['individual', 'Individuals'], ['owes', 'Owes'], ['overdue', 'Overdue 30d+'], ['pending', 'Pending orders'], ['limit', 'Over limit']]
 
 function Reach({ r, bal, s }) {
   const num = r.whatsapp || r.phone
@@ -48,7 +48,7 @@ export default function Home() {
       over: r.credit_limit_paise > 0 && bal > r.credit_limit_paise,
     }
   })
-  const test = { all: () => true, owes: (x) => x.bal > 0, overdue: (x) => x.age && x.age.days >= 30, pending: (x) => x.pend, limit: (x) => x.over }
+  const test = { all: () => true, retailer: (x) => x.r.customer_type !== 'individual', individual: (x) => x.r.customer_type === 'individual', owes: (x) => x.bal > 0, overdue: (x) => x.age && x.age.days >= 30, pending: (x) => x.pend, limit: (x) => x.over }
   const needle = q.toLowerCase()
   const rows = all
     .filter((x) => test[f](x) && (!needle || [x.r.name, x.r.contact_person, x.r.phone, x.r.area].join(' ').toLowerCase().includes(needle)))
@@ -61,7 +61,7 @@ export default function Home() {
 
   return (
     <>
-      <h1>Retailers</h1>
+      <h1>Customers</h1>
       <div className="dash">
       <div className="side">
       <div className="card">
@@ -104,7 +104,7 @@ export default function Home() {
       <div className="mainc">
       <div className="bar">
         <input style={{ flex: 1 }} placeholder="Search name, phone or area" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button onClick={() => setForm('retailer')}>+ Retailer</button>
+        <button onClick={() => setForm('retailer')}>+ Customer</button>
       </div>
       <div className="chips">
         {FILTERS.map(([k, l]) => (
@@ -126,6 +126,7 @@ export default function Home() {
                   {x.age && x.age.days !== null && <span className={`age ${x.age.tone}`}>{x.age.days}d</span>}
                   {x.pend && <span className="age ok">pending order</span>}
                   {x.over && <span className="age late">over limit</span>}
+                  {x.r.customer_type === 'individual' && <span className="age">individual</span>}
                 </div>
                 <CreditBar bal={x.bal} limit={Number(x.r.credit_limit_paise)} />
                 <Reach r={x.r} bal={x.bal} s={s} />
@@ -140,7 +141,7 @@ export default function Home() {
       </div>
       </div>
       </div>
-      {form === 'retailer' && <RetailerForm onClose={() => setForm(null)} />}
+      {form === 'retailer' && <RetailerForm defaultType={f === 'individual' ? 'individual' : 'retailer'} onClose={() => setForm(null)} />}
       {(form === 'order' || form === 'payment') && <EntryForm kind={form} onClose={() => setForm(null)} />}
     </>
   )

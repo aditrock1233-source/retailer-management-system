@@ -11,9 +11,10 @@ export default function TopNav() {
       <div className="top-in">
         <NavLink to="/" className="brand">{s.business || 'Retailer Ledger'}</NavLink>
         <nav className="links">
-          <NavLink to="/" end>Retailers</NavLink>
+          <NavLink to="/" end>Customers</NavLink>
           <NavLink to="/today">Today</NavLink>
           <NavLink to="/monthly">Monthly</NavLink>
+          <NavLink to="/products">Products</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>
         <div className="top-r">
