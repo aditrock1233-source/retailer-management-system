@@ -8,6 +8,10 @@ import { monthLong, thisMonth } from '../lib/dates.js'
 import Charts from '../components/Charts.jsx'
 import EntryForm from '../components/EntryForm.jsx'
 import RetailerForm from '../components/RetailerForm.jsx'
+import CreditBar from '../components/CreditBar.jsx'
+import { useSettings } from '../settings.jsx'
+import { ageing } from '../lib/ageing.js'
+import { reminderHref } from '../lib/remind.js'
 
 const prevMonth = (m, k = 1) => {
   let y = +m.slice(0, 4), n = +m.slice(5) - k
@@ -19,6 +23,7 @@ export default function Retailer() {
   const { id } = useParams()
   const nav = useNavigate()
   const { retailers, entries } = useLedger()
+  const s = useSettings()
   const [range, setRange] = useState(12)
   const [sel, setSel] = useState(null)
   const [editing, setEditing] = useState(false)
@@ -28,6 +33,7 @@ export default function Retailer() {
   if (!r) return <p className="msg">Retailer not found. <Link to="/">Back</Link></p>
 
   const bal = balance(r, entries)
+  const age = ageing(r, entries)
   const cur = thisMonth()
   const cm = monthSummary(r, entries, cur)
   const pm = monthSummary(r, entries, prevMonth(cur))
@@ -51,8 +57,11 @@ export default function Retailer() {
         <div className="sub">{[r.contact_person, r.area, r.address].filter(Boolean).join(' · ')}</div>
         {r.phone && <a className="lnk" href={telHref(r.phone)}>Call {r.phone}</a>}
         {(r.whatsapp || r.phone) && <a className="lnk" target="_blank" rel="noopener noreferrer" href={waHref(r.whatsapp || r.phone)}>WhatsApp</a>}
+        {bal > 0 && (r.whatsapp || r.phone) && <a className="lnk hi" target="_blank" rel="noopener noreferrer" href={reminderHref(r, bal, s)}>Send reminder</a>}
         <div className="k" style={{ marginTop: 12 }}>Remaining payment</div>
         <div className={`big ${bal > 0 ? 'red' : bal < 0 ? 'grn' : ''}`}>{inr(bal)}</div>
+        {age && age.days !== null && <span className={`age ${age.tone}`} style={{ marginLeft: 0 }}>{age.days} days since {age.since}</span>}
+        <CreditBar bal={bal} limit={Number(r.credit_limit_paise)} />
       </div>
       <div className="bar f">
         <button className="p" onClick={() => setForm({ kind: 'order' })}>+ Order</button>

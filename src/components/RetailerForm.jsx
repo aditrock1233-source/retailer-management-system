@@ -10,6 +10,7 @@ export default function RetailerForm({ retailer, onClose, onDeleted }) {
     name: r.name || '', contact_person: r.contact_person || '', phone: r.phone || '',
     whatsapp: r.whatsapp || '', area: r.area || '', address: r.address || '',
     opening: r.opening_paise ? String(r.opening_paise / 100) : '',
+    credit: r.credit_limit_paise ? String(r.credit_limit_paise / 100) : '',
   })
   const [err, setErr] = useState('')
   const [armed, setArmed] = useState(false)
@@ -22,10 +23,11 @@ export default function RetailerForm({ retailer, onClose, onDeleted }) {
 
   async function save() {
     if (!v.name.trim()) return setErr('Enter a name.')
-    const { opening, ...rest } = v
+    const { opening, credit, ...rest } = v
     const ok = await saveRetailer({
       ...(r.id ? { id: r.id } : {}), ...rest, name: v.name.trim(),
       opening_paise: opening ? toPaise(opening) : 0,
+      credit_limit_paise: credit ? toPaise(credit) : 0,
     })
     if (ok) onClose()
   }
@@ -43,6 +45,7 @@ export default function RetailerForm({ retailer, onClose, onDeleted }) {
       {field('area', 'Area')}
       {field('address', 'Address')}
       {field('opening', 'Opening balance owed to you (₹)', { type: 'number', step: 'any', inputMode: 'decimal' })}
+      {field('credit', 'Credit limit (₹, optional)', { type: 'number', step: 'any', inputMode: 'decimal' })}
       <div className="bar">
         <button className="p" onClick={save}>Save</button>
         <button onClick={onClose}>Cancel</button>

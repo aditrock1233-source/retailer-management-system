@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import Modal from './Modal.jsx'
 import { useLedger } from '../ledger.jsx'
-import { toPaise } from '../lib/money.js'
+import { inr, toPaise } from '../lib/money.js'
+import { balance } from '../lib/calc.js'
 import { today } from '../lib/dates.js'
 
 // kind: 'order' | 'payment'. Pass retailerId to lock the retailer, or omit to choose one.
 export default function EntryForm({ kind, retailerId, entry, onClose }) {
-  const { retailers, saveEntry, deleteEntry } = useLedger()
+  const { retailers, entries, saveEntry, deleteEntry } = useLedger()
   const [v, setV] = useState({
     retailer_id: entry?.retailer_id || retailerId || localStorage.getItem('lastRetailer') || retailers[0]?.id || '',
     entry_date: entry?.entry_date || today(),
@@ -37,6 +38,11 @@ export default function EntryForm({ kind, retailerId, entry, onClose }) {
 
   const k = entry?.kind || kind
   const sorted = [...retailers].sort((a, b) => a.name.localeCompare(b.name))
+  // Credit guard: warn (not block) when a delivered order pushes the retailer past their limit
+  const rr = retailers.find((x) => x.id === v.retailer_id)
+  const already = entry && entry.kind === 'order' && entry.status === 'delivered' ? entry.amount_paise : 0
+  const over = k === 'order' && v.status === 'delivered' && rr?.credit_limit_paise > 0 &&
+    balance(rr, entries) - already + (toPaise(v.amount) || 0) > rr.credit_limit_paise
   return (
     <Modal title={`${entry ? 'Edit' : 'New'} ${k}`} onClose={onClose}>
       {!retailerId && !entry && (
@@ -51,6 +57,7 @@ export default function EntryForm({ kind, retailerId, entry, onClose }) {
       <input type="date" value={v.entry_date} onChange={set('entry_date')} />
       <label>Amount (₹)</label>
       <input type="number" step="any" inputMode="decimal" autoFocus value={v.amount} onChange={set('amount')} />
+      {over && <p className="warn">⚠ This order takes {rr.name} over their credit limit of {inr(rr.credit_limit_paise)}.</p>}
       <label>Note (bill no., payment mode…)</label>
       <input value={v.note} onChange={set('note')} />
       {k === 'order' && (

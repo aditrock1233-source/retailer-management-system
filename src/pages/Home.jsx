@@ -1,17 +1,37 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLedger } from '../ledger.jsx'
+import { useSettings } from '../settings.jsx'
 import { balance, lastPayment, monthSummary, totalRemaining } from '../lib/calc.js'
+import { ageing } from '../lib/ageing.js'
+import { reminderHref } from '../lib/remind.js'
 import { inr } from '../lib/money.js'
 import { telHref, waHref } from '../lib/contact.js'
 import { thisMonth } from '../lib/dates.js'
+import CreditBar from '../components/CreditBar.jsx'
 import EntryForm from '../components/EntryForm.jsx'
 import RetailerForm from '../components/RetailerForm.jsx'
 
+const FILTERS = [['all', 'All'], ['owes', 'Owes'], ['overdue', 'Overdue 30d+'], ['pending', 'Pending orders'], ['limit', 'Over limit']]
+
+function Reach({ r, bal, s }) {
+  const num = r.whatsapp || r.phone
+  const stop = (e) => e.stopPropagation()
+  return (
+    <>
+      {r.phone && <a className="lnk" href={telHref(r.phone)} onClick={stop}>Call</a>}
+      {num && bal > 0 && <a className="lnk hi" target="_blank" rel="noopener noreferrer" href={reminderHref(r, bal, s)} onClick={stop}>Remind</a>}
+      {num && <a className="lnk" target="_blank" rel="noopener noreferrer" href={waHref(num)} onClick={stop}>WhatsApp</a>}
+    </>
+  )
+}
+
 export default function Home() {
   const { retailers, entries } = useLedger()
+  const s = useSettings()
   const nav = useNavigate()
   const [q, setQ] = useState('')
+  const [f, setF] = useState('all')
   const [form, setForm] = useState(null) // 'order' | 'payment' | 'retailer'
 
   const m = thisMonth()
@@ -19,17 +39,30 @@ export default function Home() {
   const orders = month.reduce((a, x) => a + x.orders, 0)
   const paid = month.reduce((a, x) => a + x.payments, 0)
   const total = totalRemaining(retailers, entries)
-  const needle = q.toLowerCase()
-  const rows = retailers
-    .filter((r) => !r.archived && (!needle || [r.name, r.contact_person, r.phone, r.area].join(' ').toLowerCase().includes(needle)))
-    .map((r) => ({ r, bal: balance(r, entries) }))
-    .sort((a, b) => b.bal - a.bal)
 
-  const open = (kind) => (retailers.length ? setForm(kind) : setForm('retailer'))
+  const all = retailers.filter((r) => !r.archived).map((r) => {
+    const bal = balance(r, entries)
+    return {
+      r, bal, age: ageing(r, entries),
+      pend: entries.some((e) => e.retailer_id === r.id && e.kind === 'order' && e.status === 'pending'),
+      over: r.credit_limit_paise > 0 && bal > r.credit_limit_paise,
+    }
+  })
+  const test = { all: () => true, owes: (x) => x.bal > 0, overdue: (x) => x.age && x.age.days >= 30, pending: (x) => x.pend, limit: (x) => x.over }
+  const needle = q.toLowerCase()
+  const rows = all
+    .filter((x) => test[f](x) && (!needle || [x.r.name, x.r.contact_person, x.r.phone, x.r.area].join(' ').toLowerCase().includes(needle)))
+    .sort((a, b) => b.bal - a.bal)
+  const chase = all.filter(test.overdue).sort((a, b) => b.bal - a.bal).slice(0, 3)
+
+  const open = (kind) => setForm(retailers.length ? kind : 'retailer')
 
   return (
     <>
-      <h1>Retailer Ledger</h1>
+      <div className="bar" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <h1 style={{ margin: 0 }}>{s.business || 'Retailer Ledger'}</h1>
+        <button className="sm" onClick={() => s.set({ privacy: !s.privacy })}>{s.privacy ? 'Show amounts' : 'Hide amounts'}</button>
+      </div>
       <div className="card">
         <div className="k">Total remaining payment</div>
         <div className={`big ${total > 0 ? 'red' : total < 0 ? 'grn' : ''}`}>{inr(total)}</div>
@@ -42,27 +75,53 @@ export default function Home() {
         <button className="p" onClick={() => open('order')}>+ Order</button>
         <button className="p" onClick={() => open('payment')}>+ Payment</button>
       </div>
+
+      {chase.length > 0 && f === 'all' && !q && (
+        <div className="card">
+          <div className="k">Chase today</div>
+          {chase.map((x) => (
+            <div className="row" key={x.r.id} onClick={() => nav(`/retailer/${x.r.id}`)}>
+              <div>
+                <b>{x.r.name}</b>
+                <div className="sub">{x.age.days} days since {x.age.since}</div>
+                <Reach r={x.r} bal={x.bal} s={s} />
+              </div>
+              <b className="red">{inr(x.bal)}</b>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="bar">
         <input style={{ flex: 1 }} placeholder="Search name, phone or area" value={q} onChange={(e) => setQ(e.target.value)} />
         <button onClick={() => setForm('retailer')}>+ Retailer</button>
       </div>
+      <div className="chips">
+        {FILTERS.map(([k, l]) => (
+          <button key={k} className={`chip ${f === k ? 'on' : ''}`} onClick={() => setF(k)}>{l} {k !== 'all' && <span className="sub">{all.filter(test[k]).length}</span>}</button>
+        ))}
+      </div>
+
       <div className="card">
-        {rows.length === 0 && <p className="msg">{retailers.length ? 'No match.' : 'No retailers yet. Add your first one.'}</p>}
-        {rows.map(({ r, bal }) => {
-          const lp = lastPayment(r, entries)
+        {rows.length === 0 && <p className="msg">{retailers.length ? 'No retailers match.' : 'No retailers yet. Add your first one.'}</p>}
+        {rows.map((x) => {
+          const lp = lastPayment(x.r, entries)
           return (
-            <div className="row" key={r.id} onClick={() => nav(`/retailer/${r.id}`)}>
-              <div>
-                <b>{r.name}</b>
-                <div className="sub">{[r.contact_person, r.area].filter(Boolean).join(' · ')}</div>
-                <div className="sub">{lp ? `Last paid ${lp}` : 'No payment yet'}</div>
-                {r.phone && <a className="lnk" href={telHref(r.phone)} onClick={(e) => e.stopPropagation()}>Call</a>}
-                {(r.whatsapp || r.phone) && (
-                  <a className="lnk" target="_blank" rel="noopener noreferrer" href={waHref(r.whatsapp || r.phone)} onClick={(e) => e.stopPropagation()}>WhatsApp</a>
-                )}
+            <div className="row" key={x.r.id} onClick={() => nav(`/retailer/${x.r.id}`)}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <b>{x.r.name}</b>
+                <div className="sub">{[x.r.contact_person, x.r.area].filter(Boolean).join(' · ')}</div>
+                <div className="sub">
+                  {lp ? `Last paid ${lp}` : 'No payment yet'}
+                  {x.age && x.age.days !== null && <span className={`age ${x.age.tone}`}>{x.age.days}d</span>}
+                  {x.pend && <span className="age ok">pending order</span>}
+                  {x.over && <span className="age late">over limit</span>}
+                </div>
+                <CreditBar bal={x.bal} limit={Number(x.r.credit_limit_paise)} />
+                <Reach r={x.r} bal={x.bal} s={s} />
               </div>
-              <div style={{ textAlign: 'right' }} className={bal > 0 ? 'red' : bal < 0 ? 'grn' : ''}>
-                <b>{inr(bal)}</b>
+              <div style={{ textAlign: 'right' }} className={x.bal > 0 ? 'red' : x.bal < 0 ? 'grn' : ''}>
+                <b>{inr(x.bal)}</b>
                 <div className="sub">remaining</div>
               </div>
             </div>
