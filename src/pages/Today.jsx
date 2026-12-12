@@ -35,6 +35,8 @@ export default function Today() {
         <button className="p" onClick={() => retailers.length && setForm({ kind: 'order' })}>+ Order</button>
         <button className="p" onClick={() => retailers.length && setForm({ kind: 'payment' })}>+ Payment</button>
       </div>
+      <div className="two">
+      <div>
       <div className="card">
         <div className="k">Entered today</div>
         {todays.length ? todays.map((e) => <Row key={e.id} e={e} />) : <p className="msg">Nothing yet today.</p>}
@@ -44,9 +46,13 @@ export default function Today() {
           <button className="sm d" onClick={() => deleteEntry(last.id)}>Undo last entry ({name(last.retailer_id)}, {inr(last.amount_paise)})</button>
         </div>
       )}
+      </div>
+      <div>
       <div className="card">
         <div className="k">Pending orders ({pending.length})</div>
         {pending.length ? pending.map((e) => <Row key={e.id} e={e} />) : <p className="msg">No pending orders.</p>}
+      </div>
+      </div>
       </div>
       {form && <EntryForm kind={form.kind} entry={form.entry} onClose={() => setForm(null)} />}
     </>

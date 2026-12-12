@@ -1,6 +1,5 @@
-import { useSettings } from '../settings.jsx'
+import ThemeToggle from '../components/ThemeToggle.jsx'
 
-const THEMES = ['auto', 'light', 'dark', 'khata']
 const FEATURES = [
   ['Remaining payment, always clear', 'See what every retailer owes you in rupees, with the total at the top. Balances are worked out from your entries, so they never drift.'],
   ['Orders and payments', 'Log orders as delivered, pending or cancelled, and record payments in seconds. Only delivered orders count toward the balance.'],
@@ -16,8 +15,6 @@ const STEPS = [
 ]
 
 export default function Landing({ onSignIn }) {
-  const s = useSettings()
-  const nextTheme = () => s.set({ theme: THEMES[(THEMES.indexOf(s.theme) + 1) % THEMES.length] })
   const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
   return (
@@ -26,7 +23,7 @@ export default function Landing({ onSignIn }) {
         <div className="top-in">
           <span className="brand">Retailer Ledger</span>
           <div className="top-r">
-            <button className="sm" onClick={nextTheme}>Theme: {s.theme}</button>
+            <ThemeToggle />
             <button className="sm p" onClick={onSignIn}>Sign in</button>
           </div>
         </div>

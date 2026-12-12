@@ -52,6 +52,8 @@ export default function Retailer() {
   return (
     <>
       <div className="bar"><button onClick={() => nav('/')}>← Back</button><button onClick={() => setEditing(true)}>Edit</button></div>
+      <div className="dash">
+      <div className="side">
       <div className="card">
         <h1 style={{ margin: 0 }}>{r.name}</h1>
         <div className="sub">{[r.contact_person, r.area, r.address].filter(Boolean).join(' · ')}</div>
@@ -67,6 +69,8 @@ export default function Retailer() {
         <button className="p" onClick={() => setForm({ kind: 'order' })}>+ Order</button>
         <button className="p" onClick={() => setForm({ kind: 'payment' })}>+ Payment</button>
       </div>
+      </div>
+      <div className="mainc">
 
       <div className="card">
         <div className="bar">
@@ -110,6 +114,8 @@ export default function Retailer() {
         </div>
       </div>
 
+      </div>
+      </div>
       {editing && <RetailerForm retailer={r} onClose={() => setEditing(false)} onDeleted={() => nav('/')} />}
       {form && <EntryForm kind={form.kind} entry={form.entry} retailerId={r.id} onClose={() => setForm(null)} />}
     </>

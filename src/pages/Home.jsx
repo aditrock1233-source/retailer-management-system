@@ -60,6 +60,8 @@ export default function Home() {
   return (
     <>
       <h1>Retailers</h1>
+      <div className="dash">
+      <div className="side">
       <div className="card">
         <div className="k">Total remaining payment</div>
         <div className={`big ${total > 0 ? 'red' : total < 0 ? 'grn' : ''}`}>{inr(total)}</div>
@@ -89,6 +91,8 @@ export default function Home() {
         </div>
       )}
 
+      </div>
+      <div className="mainc">
       <div className="bar">
         <input style={{ flex: 1 }} placeholder="Search name, phone or area" value={q} onChange={(e) => setQ(e.target.value)} />
         <button onClick={() => setForm('retailer')}>+ Retailer</button>
@@ -124,6 +128,8 @@ export default function Home() {
             </div>
           )
         })}
+      </div>
+      </div>
       </div>
       {form === 'retailer' && <RetailerForm onClose={() => setForm(null)} />}
       {(form === 'order' || form === 'payment') && <EntryForm kind={form} onClose={() => setForm(null)} />}

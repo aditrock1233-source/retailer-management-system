@@ -17,6 +17,7 @@ export default function Settings() {
   return (
     <>
       <h1>Settings</h1>
+      <div className="cols2">
       <div className="card">
         <div className="k">Theme</div>
         <div className="tiles">
@@ -57,6 +58,7 @@ export default function Settings() {
         <button className="sm" onClick={() => s.set({ template: DEFAULT_TEMPLATE })}>Reset message</button>
       </div>
 
+      </div>
       <p className="sub">Look and message settings are saved on this device.</p>
       <button className="d" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </>

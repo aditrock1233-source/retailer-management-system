@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { useSettings } from '../settings.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 // Classic top bar: brand on the left, page links, quick actions on the right.
 export default function TopNav() {
@@ -16,7 +17,10 @@ export default function TopNav() {
           <NavLink to="/settings">Settings</NavLink>
         </nav>
         <div className="top-r">
-          <button className="sm" onClick={() => s.set({ privacy: !s.privacy })}>{s.privacy ? 'Show amounts' : 'Hide amounts'}</button>
+          <ThemeToggle />
+          <button className="sm" title="Hide or show amounts" onClick={() => s.set({ privacy: !s.privacy })}>
+            {s.privacy ? '🙈' : '👁️'}<span className="hide-sm"> {s.privacy ? 'Show amounts' : 'Hide amounts'}</span>
+          </button>
           <button className="sm" onClick={() => supabase.auth.signOut()}>Sign out</button>
         </div>
       </div>
