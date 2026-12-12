@@ -51,7 +51,7 @@ export default function Retailer() {
 
   return (
     <>
-      <div className="bar"><button onClick={() => nav('/')}>← Back</button><button onClick={() => setEditing(true)}>Edit</button></div>
+      <div className="bar"><button onClick={() => nav('/')}>← Back</button><button onClick={() => setEditing(true)}>Edit</button><button onClick={() => nav(`/retailer/${r.id}/statement`)}>Statement</button></div>
       <div className="dash">
       <div className="side">
       <div className="card">

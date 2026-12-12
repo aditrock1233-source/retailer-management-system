@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import { useSettings } from '../settings.jsx'
+import BackupCard from '../components/BackupCard.jsx'
 import { DEFAULT_TEMPLATE, reminderText } from '../lib/remind.js'
 
 const THEMES = [
@@ -58,6 +59,7 @@ export default function Settings() {
         <button className="sm" onClick={() => s.set({ template: DEFAULT_TEMPLATE })}>Reset message</button>
       </div>
 
+      <BackupCard />
       </div>
       <p className="sub">Look and message settings are saved on this device.</p>
       <button className="d" onClick={() => supabase.auth.signOut()}>Sign out</button>

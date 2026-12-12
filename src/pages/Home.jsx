@@ -55,6 +55,8 @@ export default function Home() {
     .sort((a, b) => b.bal - a.bal)
   const chase = all.filter(test.overdue).sort((a, b) => b.bal - a.bal).slice(0, 3)
 
+  const backupAge = s.lastBackup ? Math.floor((Date.now() - new Date(s.lastBackup + 'T00:00:00')) / 864e5) : null
+  const needBackup = entries.length > 0 && (backupAge === null || backupAge >= 7)
   const open = (kind) => setForm(retailers.length ? kind : 'retailer')
 
   return (
@@ -74,6 +76,13 @@ export default function Home() {
         <button className="p" onClick={() => open('order')}>+ Order</button>
         <button className="p" onClick={() => open('payment')}>+ Payment</button>
       </div>
+      {needBackup && (
+        <div className="card">
+          <div className="k">Backup</div>
+          <div className="sub">{backupAge === null ? 'You have not downloaded a backup yet.' : `Last backup was ${backupAge} days ago.`}</div>
+          <button className="sm" style={{ marginTop: 8 }} onClick={() => nav('/settings')}>Back up now</button>
+        </div>
+      )}
 
       {chase.length > 0 && f === 'all' && !q && (
         <div className="card">

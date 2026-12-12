@@ -3,7 +3,7 @@ import { setMask } from './lib/money.js'
 import { DEFAULT_TEMPLATE } from './lib/remind.js'
 
 const KEY = 'rl-settings'
-const DEFAULTS = { theme: 'auto', accent: 'green', size: 'normal', privacy: false, business: '', template: DEFAULT_TEMPLATE }
+const DEFAULTS = { theme: 'auto', accent: 'green', size: 'normal', privacy: false, lastBackup: '', business: '', template: DEFAULT_TEMPLATE }
 
 function read() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return DEFAULTS }

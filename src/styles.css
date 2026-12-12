@@ -95,3 +95,23 @@ button.sm.p{color:var(--accfg)}
 @media(min-width:600px){.feat{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:960px){.feat{grid-template-columns:repeat(3,1fr)}}
 .feat .card{padding:18px}
+
+/* ---- statement (paper look; always light so it prints well) ---- */
+.paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:24px;max-width:860px;margin:0 auto 24px}
+.paper h2{margin:0;font-size:22px}
+.paper .sub{color:#555}
+.paper th{color:#555}
+.paper th,.paper td{border-bottom:1px solid #ddd}
+.paper td{color:#111}
+.paper td:nth-child(2){text-align:left}
+.paper-h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.paper-sum{margin:14px 0 0 auto;width:min(340px,100%)}
+.paper-sum div{display:flex;justify-content:space-between;padding:5px 0}
+.paper-sum .due{border-top:2px solid #111;font-weight:700;font-size:17px;margin-top:4px}
+@media print{
+  .top,.no-print{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .paper{border:0;border-radius:0;padding:0;margin:0;max-width:none}
+  @page{margin:14mm}
+}
