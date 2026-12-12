@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { supabase } from './supabase'
 import { LedgerProvider, useLedger } from './ledger.jsx'
 import { SettingsProvider, useSettings } from './settings.jsx'
@@ -9,12 +9,15 @@ import Retailer from './pages/Retailer.jsx'
 import Today from './pages/Today.jsx'
 import Monthly from './pages/Monthly.jsx'
 import Settings from './pages/Settings.jsx'
+import Landing from './pages/Landing.jsx'
+import TopNav from './components/TopNav.jsx'
 
 function Shell() {
   const { ready, error } = useLedger()
   const { privacy } = useSettings()
   return (
     <>
+      <TopNav />
       {/* key remounts the page when privacy mode flips so every amount redraws */}
       <main key={String(privacy)}>
         {error && <p className="err">{error}</p>}
@@ -30,14 +33,14 @@ function Shell() {
           !error && <p className="msg">Loading your records…</p>
         )}
       </main>
-      <nav>
-        <NavLink to="/" end>Retailers</NavLink>
-        <NavLink to="/today">Today</NavLink>
-        <NavLink to="/monthly">Monthly</NavLink>
-        <NavLink to="/settings">Settings</NavLink>
-      </nav>
     </>
   )
+}
+
+// Signed-out visitors see the landing page, then the sign-in form
+function Public() {
+  const [view, setView] = useState('landing')
+  return view === 'login' ? <Login onBack={() => setView('landing')} /> : <Landing onSignIn={() => setView('login')} />
 }
 
 function Gate() {
@@ -49,7 +52,7 @@ function Gate() {
   }, [])
 
   if (session === undefined) return <p className="msg">Loading…</p>
-  if (!session) return <Login />
+  if (!session) return <Public />
   return (
     <LedgerProvider>
       <Shell />

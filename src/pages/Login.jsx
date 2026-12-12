@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../supabase'
 
-export default function Login() {
+export default function Login({ onBack }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [mode, setMode] = useState('in')
@@ -20,6 +20,7 @@ export default function Login() {
 
   return (
     <main>
+      {onBack && <button className="link" onClick={onBack}>← Back</button>}
       <h1>Retailer Ledger</h1>
       <form className="card" onSubmit={submit}>
         <label>Email</label>

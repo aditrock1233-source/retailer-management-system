@@ -59,10 +59,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="bar" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1 style={{ margin: 0 }}>{s.business || 'Retailer Ledger'}</h1>
-        <button className="sm" onClick={() => s.set({ privacy: !s.privacy })}>{s.privacy ? 'Show amounts' : 'Hide amounts'}</button>
-      </div>
+      <h1>Retailers</h1>
       <div className="card">
         <div className="k">Total remaining payment</div>
         <div className={`big ${total > 0 ? 'red' : total < 0 ? 'grn' : ''}`}>{inr(total)}</div>
